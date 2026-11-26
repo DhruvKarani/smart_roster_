@@ -99,30 +99,5 @@ The database is created at `data/roster.db`. The app automatically initializes a
 
 This is an assessment MVP, not a production workforce-management platform. Preferred weekly off is a soft preference and is not a guaranteed weekly rest-day constraint. The deterministic greedy allocator is not a globally optimal solver. Shift times, skill matrices, overtime, weekend fairness, authentication, role-based access, audit history and persistent hosted database storage are not implemented. See `APPROACH.md` for details.
 
-## Design Q&A (implementation summary)
 
-**1. How is the application structured?**  
-A Streamlit UI calls separate Python modules for database access, demand expansion, roster generation/validation, change management and scoped views. SQLite stores master data and generated roster runs.
 
-**2. How are brands, processes and employees represented?**  
-Employees belong to pods. Brands connect to processes through a brand-process requirement record containing an operating rule and minimum staffing. Employee assignments to that requirement are classified as PRIMARY or BACKUP.
-
-**3. How is daily staffing demand calculated?**  
-Each brand-process requirement is expanded across the selected month. Its configured operating calendar decides whether the date is operational; the minimum staff value becomes the number of required slots on operating dates.
-
-**4. How does the roster generator choose employees?**  
-It prioritizes the most constrained brand-process slots, then selects among eligible primary employees using preferred-off penalty, current workload and consecutive-day streak. The algorithm is deterministic for a stable dataset.
-
-**5. How are conflicts and unavailable employees handled?**  
-Inactive employees, approved leave, approved comp-offs, maximum consecutive-day limits and cross-brand same-day conflicts block assignment. Same-brand multi-process assignments are allowed by the sample operating assumption. Unfillable demand is retained as an UNFILLED slot.
-
-**6. How is roster correctness checked?**  
-A separate validation pass checks staffing coverage, same-day cross-brand allocation conflicts, approved leave/comp-off and consecutive-day limits. It reports issues rather than silently correcting the roster.
-
-**7. What happens when an employee becomes unavailable after generation?**  
-Change Management previews affected slots and checks configured backup resources. A backup substitution or manual edit is saved only after eligibility and availability checks. Resource fragility identifies process pools with weak primary or backup coverage.
-
-**8. What are the key trade-offs and next steps?**  
-The MVP favors transparent, deterministic behavior and explicit understaffing over a claim of optimal scheduling. SQLite and a greedy heuristic keep the demo simple. A production version should use PostgreSQL, authentication, audit history, richer shift/skill constraints and an optimization solver such as OR-Tools CP-SAT.
-
-*These are concise implementation-oriented answers. If the assessment PDF specifies a different set of eight questions, use its exact wording when preparing the final submission response.*
